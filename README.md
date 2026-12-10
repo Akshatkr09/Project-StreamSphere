@@ -107,6 +107,7 @@ Requirements: Node.js 20+ and npm.
 | Variable | Description |
 | --- | --- |
 | `PORT` | API port; defaults to `4000` |
+| `WEB_ORIGINS` | Comma-separated browser origins allowed by CORS. Defaults to the production Vercel site and `http://localhost:3000`.
 | `JWT_SECRET` | Secret used to sign authentication tokens. Set a long random value. |
 | `DATABASE_URL` | Optional PostgreSQL connection string. When configured, the API initializes and uses PostgreSQL. |
 | `DEMO_USER_EMAIL` | Optional seeded demo account email |
