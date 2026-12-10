@@ -126,11 +126,21 @@ The repository also contains PostgreSQL support. For durable accounts and viewin
 
 ## Tests
 
-The processor test suite can be run from the repository root:
+The API integration tests and media-processor tests are run in GitHub Actions on pushes and pull requests. To run them locally:
 
 ```bash
-npm test
+npm install
+npm run test:api
 ```
+
+For the Python processor suite, install its dependencies first:
+
+```bash
+python -m pip install -r apps/processor/requirements.txt
+npm run test:processor
+```
+
+Or run both suites with `npm test` after installing both Node and Python dependencies.
 
 ## Before production use
 
