@@ -56,7 +56,7 @@ const seedTitles = [
     description:'A young woman crosses a harsh fantasy landscape in search of a dragon she once rescued.',
     genre:'Fantasy', year:2010, duration_minutes:15,
     poster_url:'https://img.youtube.com/vi/eRsGyueVLvQ/hqdefault.jpg',
-    video_url:'https://storage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4', featured:true,
+    video_url:'https://peach.themazzone.com/durian/movies/sintel-1024-surround.mp4', featured:true,
     attribution:'© Blender Foundation / durian.blender.org · Creative Commons Attribution 3.0 (CC BY 3.0)',
     license_url:'https://creativecommons.org/licenses/by/3.0/',
     source_url:'https://durian.blender.org/sharing/'
