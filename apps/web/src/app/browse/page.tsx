@@ -47,6 +47,6 @@ export default function BrowsePage() {
         <p className="muted">{m.duration_minutes} min</p><Link href={`/watch/${m.slug}`} className="media-link">Watch film</Link>
         {m.attribution&&<p className="media-credit">{m.attribution}{m.license_url&&<> · <a href={m.license_url} target="_blank" rel="noreferrer">Licence</a></>}</p>}
       </div></article>)}</div>
-    <p className="catalog-footnote">Films are streamed from public sample media URLs. Rights and attribution are listed in the project credits.</p>
+    <p className="catalog-footnote">Films are streamed from public sample media URLs. <Link href="/credits">View full film credits and licences →</Link></p>
   </div></main>;
 }
