@@ -1,8 +1,29 @@
 'use client';
 import Link from 'next/link';
-import {useState} from 'react';
-export default function LoginPage(){
- const[email,setEmail]=useState('');const[password,setPassword]=useState('');const[error,setError]=useState('');const[busy,setBusy]=useState(false);
- async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setError('');try{const r=await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});const data=await r.json();if(!r.ok)throw new Error(data.error||'Sign in failed');localStorage.setItem('ss_token',data.token);localStorage.setItem('ss_user',JSON.stringify(data.user));location.href='/account';}catch(err){setError(err instanceof Error?err.message:'Unable to sign in');}finally{setBusy(false);}}
- return <main className="grid min-h-screen place-items-center bg-[#111216] px-5 text-white"><form onSubmit={submit} className="w-full max-w-md rounded-2xl border border-white/10 bg-[#1b1d23] p-8"><Link href="/" className="text-xl font-black">stream<span className="text-[#ee315b]">sphere</span></Link><h1 className="mt-8 text-3xl font-black">Welcome back.</h1><label className="mt-7 block text-sm">Email<input className="mt-2 w-full rounded-xl border border-white/10 bg-black/20 p-3" type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label className="mt-4 block text-sm">Password<input className="mt-2 w-full rounded-xl border border-white/10 bg-black/20 p-3" type="password" required value={password} onChange={e=>setPassword(e.target.value)}/></label>{error&&<p className="mt-4 text-sm text-red-400">{error}</p>}<button disabled={busy} className="mt-7 w-full rounded-xl bg-[#ee315b] p-3 font-bold disabled:opacity-50">{busy?'Signing in…':'Sign in'}</button><p className="mt-5 text-sm text-white/50">New here? <Link href="/register" className="text-white">Create an account</Link></p></form></main>
+import { useState } from 'react';
+
+export default function LoginPage() {
+  const [email,setEmail]=useState('');
+  const [password,setPassword]=useState('');
+  const [error,setError]=useState('');
+  const [busy,setBusy]=useState(false);
+  async function submit(e:React.FormEvent) {
+    e.preventDefault();setBusy(true);setError('');
+    try {
+      const r=await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+      const data=await r.json();if(!r.ok)throw new Error(data.error||'Sign in failed');
+      localStorage.setItem('ss_token',data.token);localStorage.setItem('ss_user',JSON.stringify(data.user));location.href='/account';
+    } catch(err) { setError(err instanceof Error?err.message:'Unable to sign in'); }
+    finally { setBusy(false); }
+  }
+  return <main className="auth-shell"><form onSubmit={submit} className="auth-card">
+    <Link href="/" className="brand">stream<span>sphere</span></Link>
+    <h1 className="auth-title">Welcome back.</h1><p className="muted">Sign in to continue watching your favourites.</p>
+    <label className="form-field">Email<input className="form-input" type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
+    <label className="form-field">Password<input className="form-input" type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label>
+    {error&&<p className="error-message">{error}</p>}
+    <button disabled={busy} className="form-submit">{busy?'Signing in…':'Sign in'}</button>
+    <p className="form-foot">New here? <Link href="/register">Create an account</Link></p>
+    <p className="form-foot">Demo: demo@streamsphere.app</p>
+  </form></main>;
 }
