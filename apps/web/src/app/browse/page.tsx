@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import SiteNav from '../../components/SiteNav';
 import { useEffect, useMemo, useState } from 'react';
 
 type Media = {
@@ -30,7 +31,7 @@ export default function BrowsePage() {
   },[search,genre]);
   const featured=useMemo(()=>items.filter(x=>x.featured),[items]);
   return <main className="page-shell"><div className="page-container">
-    <div className="account-top"><Link href="/" className="back-link">← Home</Link><Link href="/account" className="text-button">My account</Link></div>
+    <SiteNav />
     <p className="page-eyebrow">The catalogue · Open movie collection</p>
     <h1 className="page-title">Find something worth watching.</h1>
     <p className="page-copy">A small curated collection of films you can enjoy and explore. Every film includes its creator and licence information.</p>
