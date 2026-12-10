@@ -1,4 +1,26 @@
 'use client';
-import Link from 'next/link';import{useEffect,useState}from'react';import{useParams}from'next/navigation';
+import Link from 'next/link';
+import { useEffect,useState } from 'react';
+import { useParams } from 'next/navigation';
+
 type Media={id:string;title:string;description:string;genre:string;year:number;duration_minutes:number;playback:{available:boolean;source:string}};
-export default function WatchPage(){const params=useParams<{slug:string}>();const[item,setItem]=useState<Media|null>(null);const[error,setError]=useState('');const[session,setSession]=useState('');useEffect(()=>{fetch(process.env.NEXT_PUBLIC_API_URL+'/catalog/'+params.slug).then(r=>{if(!r.ok)throw new Error('Title not found');return r.json()}).then(setItem).catch(e=>setError(e.message));},[params.slug]);async function start(){const token=localStorage.getItem('ss_token');if(!token){location.href='/login';return;}const r=await fetch(process.env.NEXT_PUBLIC_API_URL+'/playback/sessions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({mediaId:item?.id})});const d=await r.json();if(r.ok)setSession(d.sessionId);else setError(d.error||'Could not start playback');}async function progress(seconds:number){const token=localStorage.getItem('ss_token');if(session&&token)fetch(process.env.NEXT_PUBLIC_API_URL+'/playback/sessions/'+session,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({progressSeconds:seconds})});}return <main className="min-h-screen bg-[#111216] px-6 py-12 text-white"><div className="mx-auto max-w-5xl"><Link href="/browse" className="text-sm text-white/50">← Back to catalogue</Link>{error&&<p className="mt-6 text-sm text-red-400">{error}</p>}{item&&<><p className="mt-10 text-xs font-bold uppercase tracking-[.25em] text-[#ee315b]">{item.genre} · {item.year}</p><h1 className="mt-2 text-4xl font-black">{item.title}</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-white/60">{item.description}</p><div className="mt-8 overflow-hidden rounded-2xl bg-black">{session?<video controls autoPlay className="aspect-video w-full" src={item.playback.source} onTimeUpdate={e=>{const v=e.currentTarget;if(Math.floor(v.currentTime)%15===0)progress(Math.floor(v.currentTime));}}/>:<div className="grid aspect-video place-items-center"><button onClick={start} className="rounded-full bg-[#ee315b] px-7 py-3 font-bold">▶ Start watching</button></div>}</div><p className="mt-3 text-xs text-white/40">Demo media uses public sample video assets. Playback history is saved to your account.</p></>}</div></main>}
+export default function WatchPage() {
+  const params=useParams<{slug:string}>();const [item,setItem]=useState<Media|null>(null);const [error,setError]=useState('');const [session,setSession]=useState('');
+  useEffect(()=>{fetch(process.env.NEXT_PUBLIC_API_URL+'/catalog/'+params.slug).then(r=>{if(!r.ok)throw new Error('Title not found');return r.json();}).then(setItem).catch(e=>setError(e.message));},[params.slug]);
+  async function start() {
+    const token=localStorage.getItem('ss_token');if(!token){location.href='/login';return;}
+    const r=await fetch(process.env.NEXT_PUBLIC_API_URL+'/playback/sessions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({mediaId:item?.id})});
+    const d=await r.json();if(r.ok)setSession(d.sessionId);else setError(d.error||'Could not start playback');
+  }
+  async function progress(seconds:number) {
+    const token=localStorage.getItem('ss_token');
+    if(session&&token)await fetch(process.env.NEXT_PUBLIC_API_URL+'/playback/sessions/'+session,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({progressSeconds:seconds})});
+  }
+  return <main className="page-shell"><div className="page-container"><Link href="/browse" className="back-link">← Back to catalogue</Link>
+    {error&&<p className="error-message">{error}</p>}
+    {item&&<><p className="page-eyebrow">{item.genre} · {item.year}</p><h1 className="page-title">{item.title}</h1><p className="page-copy">{item.description}</p>
+      <div className="watch-video">{session?<video controls autoPlay src={item.playback.source} onTimeUpdate={e=>{const v=e.currentTarget;if(Math.floor(v.currentTime)%15===0)progress(Math.floor(v.currentTime));}}/>:<div className="watch-cta"><button onClick={start} className="button-primary">▶ Start watching</button></div>}</div>
+      <p className="muted">Demo media uses public sample video assets. Playback history is saved to your account.</p>
+    </>}
+  </div></main>;
+}
