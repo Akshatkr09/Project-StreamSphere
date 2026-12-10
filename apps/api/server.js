@@ -10,8 +10,6 @@ const app = express();
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: '1mb' }));
 
-// If DATABASE_URL is configured, use Neon/Postgres. Otherwise, run a self-contained
-// demo store so the public portfolio deployment remains usable without external DB setup.
 const memoryMode = !process.env.DATABASE_URL;
 const pool = memoryMode ? null : new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -21,13 +19,48 @@ const pool = memoryMode ? null : new Pool({
 const JWT_SECRET = process.env.JWT_SECRET || 'streamsphere-demo-change-this-secret';
 const PORT = Number(process.env.PORT || 4000);
 
+// Blender Foundation open movies. Attribution is shown in the app and documented in CREDITS.md.
 const seedTitles = [
-  ['the-last-frontier','The Last Frontier','A remote research crew discovers an unexplained signal beneath the ice.','Sci-Fi',2025,112,'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=900','https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',true],
-  ['city-of-dreams','City of Dreams','Two strangers cross paths in a city that never slows down.','Drama',2024,104,'https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900','https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',true],
-  ['wild-earth','Wild Earth','A breathtaking journey through the planet’s most remarkable habitats.','Documentary',2025,88,'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=900','https://storage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',false],
-  ['midnight-run','Midnight Run','A courier has one night to deliver a package and uncover the truth.','Thriller',2023,97,'https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900','https://storage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',false],
-  ['ocean-below','Ocean Below','Marine scientists explore a hidden world beneath the waves.','Documentary',2024,91,'https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=900','https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',false],
-  ['parallel','Parallel','A gifted engineer begins receiving messages from another timeline.','Sci-Fi',2025,109,'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=900','https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',false],
+  {
+    slug:'big-buck-bunny', title:'Big Buck Bunny',
+    description:'A gentle giant rabbit enjoys a peaceful day until three mischievous rodents take things too far.',
+    genre:'Animation', year:2008, duration_minutes:10,
+    poster_url:'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=900',
+    video_url:'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4', featured:true,
+    attribution:'© 2008 Blender Foundation / bigbuckbunny.org · Creative Commons Attribution 3.0 (CC BY 3.0)',
+    license_url:'https://creativecommons.org/licenses/by/3.0/',
+    source_url:'https://peach.blender.org/about/'
+  },
+  {
+    slug:'elephants-dream', title:'Elephants Dream',
+    description:'Two unusual characters explore a vast, mysterious machine in the world’s first open movie.',
+    genre:'Sci-Fi', year:2006, duration_minutes:11,
+    poster_url:'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=900',
+    video_url:'https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', featured:true,
+    attribution:'© 2006 Blender Foundation / Netherlands Media Art Institute / elephantsdream.org · Creative Commons Attribution 2.5 (CC BY 2.5)',
+    license_url:'https://creativecommons.org/licenses/by/2.5/',
+    source_url:'https://orange.blender.org/page/2/'
+  },
+  {
+    slug:'sintel', title:'Sintel',
+    description:'A young woman crosses a harsh fantasy landscape in search of a dragon she once rescued.',
+    genre:'Fantasy', year:2010, duration_minutes:14,
+    poster_url:'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=900',
+    video_url:'https://storage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4', featured:true,
+    attribution:'© Blender Foundation / durian.blender.org · Creative Commons Attribution 3.0 (CC BY 3.0)',
+    license_url:'https://creativecommons.org/licenses/by/3.0/',
+    source_url:'https://studio.blender.org/films/'
+  },
+  {
+    slug:'tears-of-steel', title:'Tears of Steel',
+    description:'In a futuristic Amsterdam, a team attempts to save the world with a daring experiment.',
+    genre:'Sci-Fi', year:2012, duration_minutes:12,
+    poster_url:'https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900',
+    video_url:'https://storage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4', featured:false,
+    attribution:'(CC) Blender Foundation / mango.blender.org · Creative Commons Attribution 3.0 (CC BY 3.0)',
+    license_url:'https://creativecommons.org/licenses/by/3.0/',
+    source_url:'https://studio.blender.org/films/'
+  }
 ];
 
 const memory = { users: [], media: [], sessions: [] };
@@ -37,18 +70,14 @@ const publicMedia = (m) => {
 };
 async function initDb() {
   if (memoryMode) {
-    memory.media = seedTitles.map((t) => ({
-      id: crypto.randomUUID(), slug:t[0], title:t[1], description:t[2], genre:t[3],
-      year:t[4], duration_minutes:t[5], poster_url:t[6], video_url:t[7], featured:t[8],
-      created_at:new Date().toISOString(),
-    }));
+    memory.media = seedTitles.map((t) => ({ id:crypto.randomUUID(), ...t, created_at:new Date().toISOString() }));
     const email = (process.env.DEMO_USER_EMAIL || 'demo@streamsphere.app').toLowerCase();
     const password = process.env.DEMO_USER_PASSWORD || 'StreamSphereDemo2026!';
     memory.users.push({
       id:crypto.randomUUID(), name:'Demo Viewer', email,
       password_hash:await bcrypt.hash(password,10), plan:'premium', created_at:new Date().toISOString(),
     });
-    console.log('StreamSphere started in demo-memory mode with', memory.media.length, 'titles and a demo account');
+    console.log('StreamSphere started in demo-memory mode with', memory.media.length, 'licensed open films and a demo account');
     return;
   }
 
@@ -64,6 +93,9 @@ async function initDb() {
       duration_minutes INT NOT NULL, poster_url TEXT, video_url TEXT,
       featured BOOLEAN NOT NULL DEFAULT FALSE, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ALTER TABLE media ADD COLUMN IF NOT EXISTS attribution TEXT;
+    ALTER TABLE media ADD COLUMN IF NOT EXISTS license_url TEXT;
+    ALTER TABLE media ADD COLUMN IF NOT EXISTS source_url TEXT;
     CREATE TABLE IF NOT EXISTS playback_sessions (
       id UUID PRIMARY KEY, user_id UUID REFERENCES users(id) ON DELETE CASCADE,
       media_id UUID REFERENCES media(id) ON DELETE CASCADE,
@@ -72,11 +104,15 @@ async function initDb() {
     );
     CREATE INDEX IF NOT EXISTS playback_user_idx ON playback_sessions(user_id, updated_at DESC);
   `);
-  const count = await pool.query('SELECT COUNT(*)::int AS n FROM media');
-  if (count.rows[0].n === 0) {
-    for (const t of seedTitles) await pool.query(
-      'INSERT INTO media(id,slug,title,description,genre,year,duration_minutes,poster_url,video_url,featured) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT(slug) DO NOTHING',
-      [crypto.randomUUID(),...t]
+  for (const t of seedTitles) {
+    await pool.query(
+      `INSERT INTO media(id,slug,title,description,genre,year,duration_minutes,poster_url,video_url,featured,attribution,license_url,source_url)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+       ON CONFLICT(slug) DO UPDATE SET title=EXCLUDED.title,description=EXCLUDED.description,genre=EXCLUDED.genre,
+       year=EXCLUDED.year,duration_minutes=EXCLUDED.duration_minutes,poster_url=EXCLUDED.poster_url,
+       video_url=EXCLUDED.video_url,featured=EXCLUDED.featured,attribution=EXCLUDED.attribution,
+       license_url=EXCLUDED.license_url,source_url=EXCLUDED.source_url`,
+      [crypto.randomUUID(),t.slug,t.title,t.description,t.genre,t.year,t.duration_minutes,t.poster_url,t.video_url,t.featured,t.attribution,t.license_url,t.source_url]
     );
   }
   if (process.env.DEMO_USER_EMAIL && process.env.DEMO_USER_PASSWORD) {
@@ -94,7 +130,7 @@ function auth(req,res,next) {
 }
 const signToken = (user) => jwt.sign({ sub:user.id, email:user.email }, JWT_SECRET, { expiresIn:'7d' });
 
-app.get('/',(_req,res)=>res.json({service:'StreamSphere API',status:'ok',version:'1.0.0',mode:memoryMode?'demo':'postgres'}));
+app.get('/',(_req,res)=>res.json({service:'StreamSphere API',status:'ok',version:'1.1.0',mode:memoryMode?'demo':'postgres'}));
 app.get('/health',async(_req,res)=>{
   if (memoryMode) return res.json({status:'ok',database:'demo-memory',mode:'demo'});
   try { await pool.query('SELECT 1'); res.json({status:'ok',database:'connected',mode:'postgres'}); }
@@ -104,9 +140,9 @@ app.get('/health',async(_req,res)=>{
 app.post('/api/v1/auth/register',async(req,res)=>{
   try {
     const {name,email,password}=req.body||{};
-    if(!name||!email||!/^\S+@\S+\.\S+$/.test(email)||!password||password.length<8)
-      return res.status(400).json({error:'Name, valid email and password (8+ characters) are required'});
-    const normalized=email.toLowerCase();
+    if(typeof name!=='string'||!name.trim()||name.trim().length>80||typeof email!=='string'||!/^\S+@\S+\.\S+$/.test(email)||typeof password!=='string'||password.length<8||Buffer.byteLength(password,'utf8')>72)
+      return res.status(400).json({error:'Enter a name (up to 80 characters), valid email and password (8–72 UTF-8 bytes)'});
+    const normalized=email.trim().toLowerCase();
     if (memoryMode) {
       if(memory.users.some(u=>u.email===normalized)) return res.status(409).json({error:'An account with this email already exists'});
       const user={id:crypto.randomUUID(),name:name.trim(),email:normalized,password_hash:await bcrypt.hash(password,10),plan:'free',created_at:new Date().toISOString()};
@@ -124,27 +160,31 @@ app.post('/api/v1/auth/register',async(req,res)=>{
 
 app.post('/api/v1/auth/login',async(req,res)=>{
   const {email,password}=req.body||{};
-  const normalized=String(email||'').toLowerCase();
+  const normalized=typeof email==='string'?email.trim().toLowerCase():'';
+  if(typeof password!=='string')return res.status(400).json({error:'Email and password are required'});
   if(memoryMode) {
     const user=memory.users.find(u=>u.email===normalized);
-    if(!user||!await bcrypt.compare(password||'',user.password_hash)) return res.status(401).json({error:'Invalid email or password'});
+    if(!user||!await bcrypt.compare(password,user.password_hash)) return res.status(401).json({error:'Invalid email or password'});
     const {password_hash,...safeUser}=user;
     return res.json({user:safeUser,token:signToken(user)});
   }
   const q=await pool.query('SELECT id,name,email,password_hash,plan FROM users WHERE email=$1',[normalized]);
-  if(!q.rowCount||!await bcrypt.compare(password||'',q.rows[0].password_hash)) return res.status(401).json({error:'Invalid email or password'});
+  if(!q.rowCount||!await bcrypt.compare(password,q.rows[0].password_hash)) return res.status(401).json({error:'Invalid email or password'});
   const {password_hash,...user}=q.rows[0];
   res.json({user,token:signToken(user)});
 });
 
 app.get('/api/v1/catalog',async(req,res)=>{
   const {genre,search,featured}=req.query;
+  if (genre && typeof genre!=='string') return res.status(400).json({error:'Invalid genre filter'});
+  if (search && typeof search!=='string') return res.status(400).json({error:'Invalid search query'});
+  if (featured!==undefined && !['true','false'].includes(String(featured))) return res.status(400).json({error:'featured must be true or false'});
   if(memoryMode) {
-    let items=memory.media.filter(m=>(!genre||m.genre===genre)&&(!search||(m.title+' '+m.description).toLowerCase().includes(String(search).toLowerCase()))&&(featured===undefined||m.featured===(featured==='true')));
+    let items=memory.media.filter(m=>(!genre||m.genre.toLowerCase()===genre.toLowerCase())&&(!search||(m.title+' '+m.description).toLowerCase().includes(search.toLowerCase()))&&(featured===undefined||m.featured===(featured==='true')));
     items.sort((a,b)=>Number(b.featured)-Number(a.featured)||b.year-a.year);
     return res.json({items:items.map(publicMedia),total:items.length});
   }
-  const q=await pool.query('SELECT id,slug,title,description,genre,year,duration_minutes,poster_url,featured FROM media WHERE ($1::text IS NULL OR genre=$1) AND ($2::text IS NULL OR title ILIKE $2 OR description ILIKE $2) AND ($3::boolean IS NULL OR featured=$3) ORDER BY featured DESC,created_at DESC',[genre||null,search?'%'+search+'%':null,featured===undefined?null:featured==='true']);
+  const q=await pool.query('SELECT id,slug,title,description,genre,year,duration_minutes,poster_url,featured,attribution,license_url,source_url FROM media WHERE ($1::text IS NULL OR LOWER(genre)=LOWER($1)) AND ($2::text IS NULL OR title ILIKE $2 OR description ILIKE $2) AND ($3::boolean IS NULL OR featured=$3) ORDER BY featured DESC,year DESC,title ASC',[genre||null,search?'%'+search+'%':null,featured===undefined?null:featured==='true']);
   res.json({items:q.rows,total:q.rowCount});
 });
 
@@ -177,7 +217,9 @@ app.post('/api/v1/playback/sessions',auth,async(req,res)=>{
 });
 
 app.patch('/api/v1/playback/sessions/:id',auth,async(req,res)=>{
-  const progress=Math.max(0,Math.floor(Number(req.body?.progressSeconds)||0));
+  const raw=req.body?.progressSeconds;
+  if(!Number.isFinite(Number(raw))||Number(raw)<0)return res.status(400).json({error:'progressSeconds must be a non-negative number'});
+  const progress=Math.floor(Number(raw));
   if(memoryMode) {
     const session=memory.sessions.find(s=>s.id===req.params.id&&s.user_id===req.user.sub);
     if(!session)return res.status(404).json({error:'Session not found'});
@@ -215,7 +257,7 @@ app.get('/api/v1/me/continue-watching',auth,async(req,res)=>{
 
 app.get('/api/v1/recommendations',async(_req,res)=>{
   if(memoryMode) return res.json({items:memory.media.slice().sort((a,b)=>Number(b.featured)-Number(a.featured)||b.year-a.year).slice(0,6).map(publicMedia),algorithm:'featured-and-recency-demo'});
-  const q=await pool.query('SELECT id,slug,title,description,genre,year,duration_minutes,poster_url,featured FROM media ORDER BY featured DESC,year DESC LIMIT 6');
+  const q=await pool.query('SELECT id,slug,title,description,genre,year,duration_minutes,poster_url,featured,attribution,license_url,source_url FROM media ORDER BY featured DESC,year DESC,title ASC LIMIT 6');
   res.json({items:q.rows,algorithm:'featured-and-recency-demo'});
 });
 
