@@ -145,5 +145,9 @@ test('all open-film MP4 sources are reachable and correctly served', async () =>
     assert.ok(response.status === 200 || response.status === 206, `Video unavailable for ${film.title}: HTTP ${response.status}`);
     assert.match(response.headers.get('content-type') || '', /video\/mp4/i, `Expected MP4 for ${film.title}`);
     await response.body?.cancel();
+
+    const poster = await fetch(film.poster_url, { method: 'HEAD', signal: AbortSignal.timeout(10000) });
+    assert.ok(poster.ok, `Poster unavailable for ${film.title}: HTTP ${poster.status}`);
+    assert.match(poster.headers.get('content-type') || '', /^image\//i, `Expected image artwork for ${film.title}`);
   }
 });
