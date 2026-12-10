@@ -139,10 +139,11 @@ test('all open-film MP4 sources are reachable and correctly served', async () =>
     const details = await request(`/api/v1/catalog/${film.slug}`);
     assert.equal(details.response.status, 200, `Missing detail page for ${film.title}`);
     const response = await fetch(details.body.playback.source, {
-      method: 'HEAD',
+      headers: { range: 'bytes=0-1023' },
       signal: AbortSignal.timeout(15000),
     });
-    assert.ok(response.ok, `Video unavailable for ${film.title}: HTTP ${response.status}`);
+    assert.ok(response.status === 200 || response.status === 206, `Video unavailable for ${film.title}: HTTP ${response.status}`);
     assert.match(response.headers.get('content-type') || '', /video\/mp4/i, `Expected MP4 for ${film.title}`);
+    await response.body?.cancel();
   }
 });
