@@ -24,8 +24,8 @@ export default function AccountPage() {
   function logout(){localStorage.removeItem('ss_token');localStorage.removeItem('ss_user');location.href='/';}
   return <main className="page-shell"><div className="page-container">
     <SiteNav />
-    <p className="page-eyebrow">Your account</p><h1 className="page-title">{user?'Welcome, '+user.name:'Your StreamSphere account'}</h1>
-    {user?<p className="muted">{user.email} · {user.plan} plan</p>:<><p className="muted">Sign in to see your profile and continue watching across sessions.</p><div className="account-actions"><Link href="/login" className="button-primary">Sign in</Link><Link href="/register" className="button-secondary">Create account</Link></div></>}
+    <div className="account-top"><div><p className="page-eyebrow">Your account</p><h1 className="page-title">{user?'Welcome back, '+user.name:'Your StreamSphere account'}</h1>{user&&<p className="muted">{user.email} · {user.plan} plan</p>}</div>{user&&<button type="button" onClick={logout} className="button-secondary">Log out</button>}</div>
+    {!user&&<><p className="muted">Sign in to see your profile and continue watching across sessions.</p><div className="account-actions"><Link href="/login" className="button-primary">Sign in</Link><Link href="/register" className="button-secondary">Create account</Link></div></>}
     <section className="content-section"><h2 className="section-title">Continue watching</h2>
       {loading?<p className="empty-state">Loading your viewing history…</p>:items.length?<div className="media-grid">{items.map(i=><Link key={i.session_id} href={'/watch/'+i.slug} className="media-card">
         {i.poster_url&&<img src={i.poster_url} alt="" className="media-poster" loading="lazy"/>}
