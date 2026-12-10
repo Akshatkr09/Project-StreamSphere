@@ -138,7 +138,13 @@ test('all open-film MP4 sources are reachable and correctly served', async () =>
   for (const film of body.items) {
     const details = await request(`/api/v1/catalog/${film.slug}`);
     assert.equal(details.response.status, 200, `Missing detail page for ${film.title}`);
-    const response = await fetch(details.body.playback.source, {
+    assert.equal(details.body.video_url, undefined);
+    assert.equal(details.body.playback, undefined);
+    const blocked = await request(`/api/v1/catalog/${film.slug}/playback`);
+    assert.equal(blocked.response.status, 401, 'Playback source must require authentication');
+    const allowed = await request(`/api/v1/catalog/${film.slug}/playback`, { headers: { authorization: `Bearer ${demoToken}` } });
+    assert.equal(allowed.response.status, 200);
+    const response = await fetch(allowed.body.source, {
       headers: { range: 'bytes=0-1023' },
       signal: AbortSignal.timeout(15000),
     });
