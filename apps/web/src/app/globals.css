@@ -130,3 +130,9 @@ button{cursor:pointer}
 
 .auth-shell>.site-header{position:absolute;top:28px;left:50%;transform:translateX(-50%);padding:0 24px}
 @media(max-width:560px){.auth-shell>.site-header{top:18px;align-items:center}}
+
+.nav-account{display:inline-flex;align-items:center;gap:9px;color:#fff!important;font-weight:750}
+.nav-avatar{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(240,68,104,.18);border:1px solid rgba(240,68,104,.5);color:#ff9aad;font-size:12px;font-weight:900}
+.nav-logout{padding:9px 13px;border:1px solid rgba(255,255,255,.18);border-radius:999px;color:#fff}
+.nav-logout:hover{border-color:rgba(240,68,104,.65);background:rgba(240,68,104,.1)}
+.watch-cta button:disabled{opacity:.65;cursor:wait}
