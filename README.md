@@ -22,6 +22,8 @@ You can also register a separate demo account.
 - Browse a catalogue of four Blender Foundation open movies.
 - Search by title or description and filter by genre.
 - View creator attribution and Creative Commons licence links.
+- Browse film details without signing in; playback URLs are only returned to authenticated users.
+- Sign in or create an account to watch, then log out from the shared navigation.
 - Play a film in the built-in HTML5 video player.
 - Register and sign in using email and password.
 - Start a playback session, save progress, and resume a film.
@@ -60,10 +62,11 @@ Base path: `/api/v1`
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | GET | `/catalog` | List, search and filter films |
-| GET | `/catalog/:slug` | Get film details and playback source |
+| GET | `/catalog/:slug` | Get public film details (no video URL) |
+| GET | `/catalog/:slug/playback` | Get the protected video URL (authenticated) |
 | POST | `/auth/register` | Create an account |
 | POST | `/auth/login` | Sign in |
-| POST | `/playback/sessions` | Start or resume a playback session (authenticated) |
+| POST | `/playback/sessions` | Start or resume playback and receive the video URL (authenticated) |
 | PATCH | `/playback/sessions/:id` | Update playback progress (authenticated) |
 | GET | `/me` | Get the signed-in user's profile (authenticated) |
 | GET | `/me/continue-watching` | Get recent viewing sessions (authenticated) |
