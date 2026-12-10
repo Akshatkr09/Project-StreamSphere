@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import SiteNav from '../../components/SiteNav';
 import { useState } from 'react';
 
 export default function LoginPage() {
@@ -18,7 +19,7 @@ export default function LoginPage() {
     } catch(err) { setError(err instanceof Error?err.message:'Unable to sign in'); }
     finally { setBusy(false); }
   }
-  return <main className="auth-shell"><form onSubmit={submit} className="auth-card">
+  return <main className="auth-shell"><SiteNav /><form onSubmit={submit} className="auth-card">
     <Link href="/" className="brand">stream<span>sphere</span></Link>
     <h1 className="auth-title">Welcome back.</h1><p className="muted">Sign in to continue watching your favourites.</p>
     <div className="demo-note"><strong>Try the demo account</strong><br/>demo@streamsphere.app<br/>Password: StreamSphereDemo2026!</div>
