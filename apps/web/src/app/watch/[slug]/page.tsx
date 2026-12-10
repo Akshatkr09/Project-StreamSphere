@@ -3,25 +3,93 @@ import Link from 'next/link';
 import { useEffect,useRef,useState } from 'react';
 import { useParams } from 'next/navigation';
 
-type Media={id:string;title:string;description:string;genre:string;year:number;duration_minutes:number;playback:{available:boolean;source:string}};
+type Media={
+  id:string;title:string;description:string;genre:string;year:number;duration_minutes:number;
+  attribution?:string;license_url?:string;source_url?:string;
+  playback:{available:boolean;source:string};
+};
+type WatchProgress={slug:string;progress_seconds:number};
+
 export default function WatchPage() {
-  const params=useParams<{slug:string}>();const [item,setItem]=useState<Media|null>(null);const [error,setError]=useState('');const [session,setSession]=useState('');
+  const params=useParams<{slug:string}>();
+  const [item,setItem]=useState<Media|null>(null);
+  const [error,setError]=useState('');
+  const [session,setSession]=useState('');
+  const [resumeAt,setResumeAt]=useState(0);
   const lastSaved=useRef(0);
-  useEffect(()=>{fetch(process.env.NEXT_PUBLIC_API_URL+'/catalog/'+params.slug).then(r=>{if(!r.ok)throw new Error('Title not found');return r.json();}).then(setItem).catch(e=>setError(e.message));},[params.slug]);
-  async function start() {
-    const token=localStorage.getItem('ss_token');if(!token){location.href='/login';return;}
-    const r=await fetch(process.env.NEXT_PUBLIC_API_URL+'/playback/sessions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({mediaId:item?.id})});
-    const d=await r.json();if(r.ok){setSession(d.sessionId);lastSaved.current=0;}else setError(d.error||'Could not start playback');
+  const videoRef=useRef<HTMLVideoElement>(null);
+
+  useEffect(()=>{
+    const controller=new AbortController();
+    fetch(process.env.NEXT_PUBLIC_API_URL+'/catalog/'+encodeURIComponent(params.slug),{signal:controller.signal})
+      .then(r=>{if(!r.ok)throw new Error('Title not found');return r.json();})
+      .then(setItem)
+      .catch(e=>{if(e.name!=='AbortError')setError(e.message);});
+    const token=localStorage.getItem('ss_token');
+    if(token){
+      fetch(process.env.NEXT_PUBLIC_API_URL+'/me/continue-watching',{headers:{Authorization:'Bearer '+token},signal:controller.signal})
+        .then(r=>r.ok?r.json():{items:[]})
+        .then(d=>{
+          const previous=(d.items||[]).find((x:WatchProgress)=>x.slug===params.slug);
+          if(previous?.progress_seconds>10)setResumeAt(previous.progress_seconds);
+        }).catch(()=>{});
+    }
+    return ()=>controller.abort();
+  },[params.slug]);
+
+  async function start(progressSeconds=0) {
+    const token=localStorage.getItem('ss_token');
+    if(!token){location.href='/login';return;}
+    if(!item)return;
+    setError('');
+    try{
+      const r=await fetch(process.env.NEXT_PUBLIC_API_URL+'/playback/sessions',{
+        method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+        body:JSON.stringify({mediaId:item.id,progressSeconds})
+      });
+      const d=await r.json();
+      if(!r.ok)throw new Error(d.error||'Could not start playback');
+      setSession(d.sessionId);lastSaved.current=progressSeconds;
+    }catch(e){setError(e instanceof Error?e.message:'Could not start playback');}
   }
+
   async function progress(seconds:number) {
     const token=localStorage.getItem('ss_token');
-    if(session&&token){lastSaved.current=seconds;await fetch(process.env.NEXT_PUBLIC_API_URL+'/playback/sessions/'+session,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({progressSeconds:seconds})});}
+    if(!session||!token||seconds-lastSaved.current<5)return;
+    lastSaved.current=seconds;
+    try{
+      await fetch(process.env.NEXT_PUBLIC_API_URL+'/playback/sessions/'+session,{
+        method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+        body:JSON.stringify({progressSeconds:seconds})
+      });
+    }catch{/* Playback should continue even if a progress update fails. */}
   }
-  return <main className="page-shell"><div className="page-container"><Link href="/browse" className="back-link">← Back to catalogue</Link>
-    {error&&<p className="error-message">{error}</p>}
-    {item&&<><p className="page-eyebrow">{item.genre} · {item.year}</p><h1 className="page-title">{item.title}</h1><p className="page-copy">{item.description}</p>
-      <div className="watch-video">{session?<video controls autoPlay src={item.playback.source} onTimeUpdate={e=>{const seconds=Math.floor(e.currentTarget.currentTime);if(seconds-lastSaved.current>=15)void progress(seconds);}}/>:<div className="watch-cta"><button onClick={start} className="button-primary">▶ Start watching</button></div>}</div>
-      <p className="muted">Demo media uses public sample video assets. Playback history is saved to your account.</p>
+
+  return <main className="page-shell"><div className="page-container">
+    <Link href="/browse" className="back-link">← Back to catalogue</Link>
+    {error&&<p className="error-message" role="alert">{error}</p>}
+    {item&&<>
+      <p className="page-eyebrow">{item.genre} · {item.year} · {item.duration_minutes} min</p>
+      <h1 className="page-title">{item.title}</h1>
+      <p className="page-copy">{item.description}</p>
+      <div className="watch-video">
+        {session
+          ? <video ref={videoRef} controls autoPlay src={item.playback.source}
+              onLoadedMetadata={e=>{if(resumeAt>0)e.currentTarget.currentTime=resumeAt;}}
+              onTimeUpdate={e=>{const seconds=Math.floor(e.currentTarget.currentTime);if(seconds-lastSaved.current>=15)void progress(seconds);}}
+              onPause={e=>{if(!e.currentTarget.ended)void progress(Math.floor(e.currentTarget.currentTime));}}
+              onEnded={e=>void progress(Math.floor(e.currentTarget.currentTime))}/>
+          : <div className="watch-cta">
+              {resumeAt>0&&<button onClick={()=>start(resumeAt)} className="button-primary">▶ Continue from {Math.floor(resumeAt/60)}:{String(resumeAt%60).padStart(2,'0')}</button>}
+              <button onClick={()=>start(0)} className="button-secondary">{resumeAt>0?'Start from beginning':'▶ Start watching'}</button>
+            </div>}
+      </div>
+      <div className="watch-credit">
+        **Film credit:** {item.attribution||'See the project credits for source information.'}
+        {item.license_url&&<> · <a href={item.license_url} target="_blank" rel="noreferrer">View licence</a></>}
+        {item.source_url&&<> · <a href={item.source_url} target="_blank" rel="noreferrer">Original film page</a></>}
+      </div>
+      <p className="muted">Playback progress is saved to your account while you watch. Demo accounts and viewing history may reset when the demo API restarts.</p>
     </>}
   </div></main>;
 }
