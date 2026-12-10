@@ -1,4 +1,31 @@
 'use client';
-import Link from 'next/link';import {useEffect,useState} from 'react';
-type Media={id:string;slug:string;title:string;description:string;genre:string;year:number;duration_minutes:number;poster_url:string|null;featured:boolean};
-export default function BrowsePage(){const[items,setItems]=useState<Media[]>([]);const[search,setSearch]=useState('');const[error,setError]=useState('');useEffect(()=>{const q=search?'&search='+encodeURIComponent(search):'';fetch(`${process.env.NEXT_PUBLIC_API_URL}/catalog?${q}`).then(r=>{if(!r.ok)throw new Error('Catalogue is temporarily unavailable');return r.json()}).then(d=>setItems(d.items||[])).catch(e=>setError(e.message));},[search]);return <main className="min-h-screen bg-[#111216] px-6 py-12 text-white sm:px-12"><div className="mx-auto max-w-6xl"><Link href="/" className="text-sm text-white/50">← Home</Link><p className="mt-10 text-xs font-bold uppercase tracking-[.25em] text-[#ee315b]">The catalogue</p><h1 className="mt-2 text-4xl font-black">Find something worth watching.</h1><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search titles or descriptions…" className="mt-7 w-full max-w-lg rounded-xl border border-white/10 bg-[#1b1d23] p-3 text-white outline-none"/>{error&&<p className="mt-5 text-sm text-red-400">{error}. Please try again shortly.</p>}<div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{items.map(m=><article key={m.id} className="overflow-hidden rounded-2xl border border-white/10 bg-[#1b1d23]"><div className="aspect-video bg-black">{m.poster_url&&<img src={m.poster_url} alt="" className="h-full w-full object-cover"/>}</div><div className="p-5"><span className="text-[10px] font-bold uppercase tracking-wider text-[#ee315b]">{m.genre} · {m.year}</span><h2 className="mt-2 text-lg font-bold">{m.title}</h2><p className="mt-2 text-sm text-white/55">{m.description}</p><p className="mt-3 text-xs text-white/40">{m.duration_minutes} min</p><Link href={`/watch/${m.slug}`} className="mt-5 inline-block rounded-full bg-[#ee315b] px-5 py-2 text-sm font-bold">View title</Link></div></article>)}</div></div></main>}
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+
+type Media = { id:string; slug:string; title:string; description:string; genre:string; year:number; duration_minutes:number; poster_url:string|null; featured:boolean };
+
+export default function BrowsePage() {
+  const [items,setItems]=useState<Media[]>([]);
+  const [search,setSearch]=useState('');
+  const [error,setError]=useState('');
+  useEffect(()=>{
+    const q=search?'&search='+encodeURIComponent(search):'';
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/catalog?${q}`)
+      .then(r=>{if(!r.ok)throw new Error('Catalogue is temporarily unavailable');return r.json();})
+      .then(d=>setItems(d.items||[])).catch(e=>setError(e.message));
+  },[search]);
+  return <main className="page-shell"><div className="page-container">
+    <Link href="/" className="back-link">← Home</Link>
+    <p className="page-eyebrow">The catalogue</p>
+    <h1 className="page-title">Find something worth watching.</h1>
+    <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search titles or descriptions…" className="search-input" aria-label="Search catalogue"/>
+    {error&&<p className="error-message">{error}. Please try again shortly.</p>}
+    {!error&&!items.length&&<div className="empty-state">No titles match that search. Try another title or genre.</div>}
+    <div className="media-grid">{items.map(m=><article key={m.id} className="media-card">
+      {m.poster_url?<img src={m.poster_url} alt={m.title} className="media-poster"/>:<div className="media-poster"/>}
+      <div className="media-body"><span className="media-meta">{m.genre} · {m.year}</span>
+        <h2 className="media-title">{m.title}</h2><p className="media-description">{m.description}</p>
+        <p className="muted">{m.duration_minutes} min</p><Link href={`/watch/${m.slug}`} className="media-link">View title</Link>
+      </div></article>)}</div>
+  </div></main>;
+}
