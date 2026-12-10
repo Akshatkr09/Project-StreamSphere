@@ -34,7 +34,7 @@ StreamSphere uses a small set of Blender Foundation open movies for demonstratio
 - Creator: Blender Foundation
 - Attribution: (CC) Blender Foundation / mango.blender.org
 - Licence: [Creative Commons Attribution 3.0 (CC BY 3.0)](https://creativecommons.org/licenses/by/3.0/)
-- Official film page: https://studio.blender.org/films/
+- Official licence/source: https://mango.blender.org/about/
 - Stream used in the demo: Google-hosted public sample MP4 of the film.
 - Artwork: Official Blender film thumbnail.
 
