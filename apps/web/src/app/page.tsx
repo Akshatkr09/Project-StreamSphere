@@ -34,6 +34,6 @@ export default function HomePage() {
         <span>{f.genre} · {f.year}</span><strong>{f.title}</strong>
       </Link>)}</div>
     </section>}
-    <footer className="home-footer"><span>StreamSphere · Independent stories, openly shared.</span><Link href="/browse">Browse the collection</Link></footer>
+    <footer className="home-footer"><span>StreamSphere · Independent stories, openly shared.</span><div className="footer-links"><Link href="/credits">Film credits</Link><Link href="/browse">Browse the collection</Link></div></footer>
   </main>;
 }
