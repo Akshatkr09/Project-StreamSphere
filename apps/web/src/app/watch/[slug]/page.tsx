@@ -6,7 +6,7 @@ import { useParams } from 'next/navigation';
 type Media={
   id:string;title:string;description:string;genre:string;year:number;duration_minutes:number;
   attribution?:string;license_url?:string;source_url?:string;
-  playback:{available:boolean;source:string};
+  playback?:never;
 };
 type WatchProgress={slug:string;progress_seconds:number};
 
@@ -15,6 +15,7 @@ export default function WatchPage() {
   const [item,setItem]=useState<Media|null>(null);
   const [error,setError]=useState('');
   const [session,setSession]=useState('');
+  const [playbackSource,setPlaybackSource]=useState('');
   const [resumeAt,setResumeAt]=useState(0);
   const lastSaved=useRef(0);
   const videoRef=useRef<HTMLVideoElement>(null);
@@ -39,7 +40,7 @@ export default function WatchPage() {
 
   async function start(progressSeconds=0) {
     const token=localStorage.getItem('ss_token');
-    if(!token){location.href='/login';return;}
+    if(!token){location.href='/login?next='+encodeURIComponent('/watch/'+params.slug);return;}
     if(!item)return;
     setError('');
     try{
@@ -49,7 +50,8 @@ export default function WatchPage() {
       });
       const d=await r.json();
       if(!r.ok)throw new Error(d.error||'Could not start playback');
-      setResumeAt(progressSeconds);setSession(d.sessionId);lastSaved.current=progressSeconds;
+      if(!d.playbackSource)throw new Error('The video source is currently unavailable');
+      setResumeAt(progressSeconds);setSession(d.sessionId);setPlaybackSource(d.playbackSource);lastSaved.current=progressSeconds;
     }catch(e){setError(e instanceof Error?e.message:'Could not start playback');}
   }
 
@@ -74,14 +76,15 @@ export default function WatchPage() {
       <p className="page-copy">{item.description}</p>
       <div className="watch-video">
         {session
-          ? <video ref={videoRef} controls autoPlay src={item.playback.source}
+          ? <video ref={videoRef} controls autoPlay src={playbackSource}
               onLoadedMetadata={e=>{if(resumeAt>0)e.currentTarget.currentTime=resumeAt;}}
               onTimeUpdate={e=>{const seconds=Math.floor(e.currentTarget.currentTime);if(seconds-lastSaved.current>=15)void progress(seconds);}}
               onPause={e=>{if(!e.currentTarget.ended)void progress(Math.floor(e.currentTarget.currentTime));}}
               onEnded={e=>void progress(Math.floor(e.currentTarget.currentTime))}/>
           : <div className="watch-cta">
-              {resumeAt>0&&<button onClick={()=>start(resumeAt)} className="button-primary">▶ Continue from {Math.floor(resumeAt/60)}:{String(resumeAt%60).padStart(2,'0')}</button>}
-              <button onClick={()=>start(0)} className="button-secondary">{resumeAt>0?'Start from beginning':'▶ Start watching'}</button>
+              <p className="watch-login-copy">You can explore this film and its details for free. Sign in to start watching and save your progress.</p>
+              <Link href={'/login?next='+encodeURIComponent('/watch/'+params.slug)} className="button-primary">Sign in to watch</Link>
+              <Link href={'/register?next='+encodeURIComponent('/watch/'+params.slug)} className="button-secondary">Create a free account</Link>
             </div>}
       </div>
       <div className="watch-credit">
