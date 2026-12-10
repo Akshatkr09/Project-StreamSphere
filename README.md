@@ -10,7 +10,7 @@ StreamSphere is a streaming-platform demo built around a simple idea: browse a c
 - **Frontend/API integration check:** https://streamsphere-web.vercel.app/api/backend-check
 - **GitHub:** https://github.com/Akshatkr09/Project-StreamSphere
 
-> The Vercel deployment may ask you to sign in because deployment protection is enabled on the project.
+The production website is public. Preview deployments remain protected.
 
 ## Demo account
 
@@ -37,7 +37,7 @@ The catalogue uses public sample video files and illustrative poster artwork. It
 
 | Layer | Stack |
 | --- | --- |
-| Web application | Next.js, React, TypeScript, Tailwind CSS |
+| Web application | Next.js, React, TypeScript, responsive custom CSS |
 | API | Node.js, Express |
 | Authentication | JSON Web Tokens, bcrypt |
 | Persistent database support | PostgreSQL / Neon |
@@ -46,7 +46,7 @@ The catalogue uses public sample video files and illustrative poster artwork. It
 
 ## Architecture
 
-- `apps/web` contains the Next.js client application.
+- `apps/web` contains the Next.js client application and responsive interface.
 - `apps/api` contains the Express REST API and its PostgreSQL integration.
 - `apps/processor` contains a separate FastAPI media-processing demonstration service.
 
