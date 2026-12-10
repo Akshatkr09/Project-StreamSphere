@@ -18,6 +18,7 @@ export default function WatchPage() {
   const [session,setSession]=useState('');
   const [playbackSource,setPlaybackSource]=useState('');
   const [resumeAt,setResumeAt]=useState(0);
+  const [signedIn,setSignedIn]=useState(false);
   const lastSaved=useRef(0);
   const videoRef=useRef<HTMLVideoElement>(null);
 
@@ -28,6 +29,7 @@ export default function WatchPage() {
       .then(setItem)
       .catch(e=>{if(e.name!=='AbortError')setError(e.message);});
     const token=localStorage.getItem('ss_token');
+    setSignedIn(Boolean(token));
     if(token){
       fetch(process.env.NEXT_PUBLIC_API_URL+'/me/continue-watching',{headers:{Authorization:'Bearer '+token},signal:controller.signal})
         .then(r=>r.ok?r.json():{items:[]})
