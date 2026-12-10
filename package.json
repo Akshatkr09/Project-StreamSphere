@@ -2,7 +2,10 @@
   "name": "streamsphere",
   "version": "1.1.0",
   "private": true,
-  "workspaces": ["apps/api", "apps/web"],
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
   "scripts": {
     "dev": "npm run dev:web",
     "dev:web": "npm --workspace apps/web run dev",
@@ -11,5 +14,8 @@
     "test": "npm run test:api && npm run test:processor",
     "test:api": "npm --workspace apps/api test",
     "test:processor": "cd apps/processor && pytest -q"
+  },
+  "overrides": {
+    "postcss": "^8.5.23"
   }
 }
