@@ -51,7 +51,7 @@ Film attribution and licence details are shown in the catalogue and playback pag
 - `apps/api`: Express REST API, authentication, catalogue and playback sessions.
 - `apps/processor`: separate FastAPI demonstration for media metadata and recommendation workflows.
 
-The current playback flow streams the open-film sample MP4 files directly from public media URLs. The processor is not in the playback path and does not perform production transcoding.
+The current playback flow streams open-film MP4 files directly from public media mirrors. The processor is not in the playback path and does not perform production transcoding.
 
 ## API endpoints
 
