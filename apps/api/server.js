@@ -36,7 +36,7 @@ const seedTitles = [
     description:'A gentle giant rabbit enjoys a peaceful day until three mischievous rodents take things too far.',
     genre:'Animation', year:2008, duration_minutes:10,
     poster_url:'https://img.youtube.com/vi/YE7VzlLtp-4/hqdefault.jpg',
-    video_url:'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4', featured:true,
+    video_url:'https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4', featured:true,
     attribution:'© 2008 Blender Foundation / bigbuckbunny.org · Creative Commons Attribution 3.0 (CC BY 3.0)',
     license_url:'https://creativecommons.org/licenses/by/3.0/',
     source_url:'https://peach.blender.org/about/'
@@ -46,7 +46,7 @@ const seedTitles = [
     description:'Two unusual characters explore a vast, mysterious machine in the world’s first open movie.',
     genre:'Sci-Fi', year:2006, duration_minutes:11,
     poster_url:'https://img.youtube.com/vi/TLkA0RELQ1g/hqdefault.jpg',
-    video_url:'https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', featured:true,
+    video_url:'https://archive.org/download/ElephantsDream/ed_1024_512kb.mp4', featured:true,
     attribution:'© 2006 Blender Foundation / Netherlands Media Art Institute / elephantsdream.org · Creative Commons Attribution 2.5 (CC BY 2.5)',
     license_url:'https://creativecommons.org/licenses/by/2.5/',
     source_url:'https://orange.blender.org/page/2/'
@@ -66,7 +66,7 @@ const seedTitles = [
     description:'In a futuristic Amsterdam, a team attempts to save the world with a daring experiment.',
     genre:'Sci-Fi', year:2012, duration_minutes:12,
     poster_url:'https://img.youtube.com/vi/R6MlUcmOul8/hqdefault.jpg',
-    video_url:'https://storage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4', featured:false,
+    video_url:'https://archive.org/download/Tears-of-Steel/tears_of_steel_720p.mp4', featured:false,
     attribution:'(CC) Blender Foundation / mango.blender.org · Creative Commons Attribution 3.0 (CC BY 3.0)',
     license_url:'https://creativecommons.org/licenses/by/3.0/',
     source_url:'https://mango.blender.org/about/'
