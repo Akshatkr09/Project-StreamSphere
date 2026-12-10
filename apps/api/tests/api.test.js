@@ -132,19 +132,17 @@ test('CORS allows the deployed web app and blocks unknown origins', async () => 
   assert.equal(blocked.headers.get('access-control-allow-origin'), null);
 });
 
-test('diagnose candidate MP4 media sources', async () => {
-  const candidates = [
-    ['Big Buck Bunny', 'https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4'],
-    ['Elephants Dream', 'https://archive.org/download/ElephantsDream/ed_1024_512kb.mp4'],
-    ['Sintel', 'https://peach.themazzone.com/durian/movies/sintel-1024-surround.mp4'],
-    ['Tears of Steel', 'https://archive.org/download/Tears-of-Steel/tears_of_steel_720p.mp4'],
-  ];
-  for (const [title, url] of candidates) {
-    try {
-      const response = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(15000) });
-      console.log(`Candidate MP4: ${title} -> HTTP ${response.status}, ${response.headers.get('content-type')}`);
-    } catch (error) {
-      console.log(`Candidate MP4: ${title} -> ${error instanceof Error ? error.message : 'request failed'}`);
-    }
+test('all open-film MP4 sources are reachable and correctly served', async () => {
+  const { body } = await request('/api/v1/catalog');
+  assert.equal(body.items.length, 4);
+  for (const film of body.items) {
+    const details = await request(`/api/v1/catalog/${film.slug}`);
+    assert.equal(details.response.status, 200, `Missing detail page for ${film.title}`);
+    const response = await fetch(details.body.playback.source, {
+      method: 'HEAD',
+      signal: AbortSignal.timeout(15000),
+    });
+    assert.ok(response.ok, `Video unavailable for ${film.title}: HTTP ${response.status}`);
+    assert.match(response.headers.get('content-type') || '', /video\/mp4/i, `Expected MP4 for ${film.title}`);
   }
 });
