@@ -8,7 +8,8 @@
     "dev:web": "npm --workspace apps/web run dev",
     "build": "npm run build:web",
     "build:web": "npm --workspace apps/web run build",
-    "test": "npm run test:processor",
+    "test": "npm run test:api && npm run test:processor",
+    "test:api": "npm --workspace apps/api test",
     "test:processor": "cd apps/processor && pytest -q"
   }
 }
