@@ -49,7 +49,7 @@ export default function WatchPage() {
       });
       const d=await r.json();
       if(!r.ok)throw new Error(d.error||'Could not start playback');
-      setSession(d.sessionId);lastSaved.current=progressSeconds;
+      setResumeAt(progressSeconds);setSession(d.sessionId);lastSaved.current=progressSeconds;
     }catch(e){setError(e instanceof Error?e.message:'Could not start playback');}
   }
 
@@ -85,7 +85,7 @@ export default function WatchPage() {
             </div>}
       </div>
       <div className="watch-credit">
-        **Film credit:** {item.attribution||'See the project credits for source information.'}
+        <strong>Film credit:</strong> {item.attribution||'See the project credits for source information.'}
         {item.license_url&&<> · <a href={item.license_url} target="_blank" rel="noreferrer">View licence</a></>}
         {item.source_url&&<> · <a href={item.source_url} target="_blank" rel="noreferrer">Original film page</a></>}
       </div>
