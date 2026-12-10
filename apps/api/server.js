@@ -8,7 +8,16 @@ import crypto from 'node:crypto';
 const { Pool } = pg;
 const app = express();
 app.disable('x-powered-by');
-app.use(cors({ origin: true, credentials: true }));
+const allowedOrigins = new Set(
+  (process.env.WEB_ORIGINS || 'https://streamsphere-web.vercel.app,http://localhost:3000')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean)
+);
+app.use(cors({
+  origin: (origin, callback) => callback(null, !origin || allowedOrigins.has(origin)),
+  credentials: true,
+}));
 app.use(express.json({ limit: '1mb' }));
 
 const memoryMode = !process.env.DATABASE_URL;
