@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import SiteNav from '../../components/SiteNav';
 import { useEffect,useState } from 'react';
 
 type User={name:string;email:string;plan:string};
@@ -22,7 +23,7 @@ export default function AccountPage() {
   },[]);
   function logout(){localStorage.removeItem('ss_token');localStorage.removeItem('ss_user');location.href='/';}
   return <main className="page-shell"><div className="page-container">
-    <div className="account-top"><Link href="/" className="back-link">← Home</Link>{user&&<button onClick={logout} className="text-button">Sign out</button>}</div>
+    <SiteNav />
     <p className="page-eyebrow">Your account</p><h1 className="page-title">{user?'Welcome, '+user.name:'Your StreamSphere account'}</h1>
     {user?<p className="muted">{user.email} · {user.plan} plan</p>:<><p className="muted">Sign in to see your profile and continue watching across sessions.</p><div className="account-actions"><Link href="/login" className="button-primary">Sign in</Link><Link href="/register" className="button-secondary">Create account</Link></div></>}
     <section className="content-section"><h2 className="section-title">Continue watching</h2>
