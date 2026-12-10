@@ -202,12 +202,23 @@ app.get('/api/v1/catalog/:slug',async(req,res)=>{
   if(memoryMode) {
     const item=memory.media.find(m=>m.slug===req.params.slug);
     if(!item) return res.status(404).json({error:'Title not found'});
-    return res.json({...publicMedia(item),playback:{available:true,source:item.video_url}});
+    return res.json(publicMedia(item));
   }
   const q=await pool.query('SELECT * FROM media WHERE slug=$1',[req.params.slug]);
   if(!q.rowCount)return res.status(404).json({error:'Title not found'});
   const {video_url,...item}=q.rows[0];
-  res.json({...item,playback:{available:true,source:video_url}});
+  res.json(item);
+});
+
+app.get('/api/v1/catalog/:slug/playback',auth,async(req,res)=>{
+  if(memoryMode) {
+    const item=memory.media.find(m=>m.slug===req.params.slug);
+    if(!item)return res.status(404).json({error:'Title not found'});
+    return res.json({source:item.video_url});
+  }
+  const q=await pool.query('SELECT video_url FROM media WHERE slug=$1',[req.params.slug]);
+  if(!q.rowCount)return res.status(404).json({error:'Title not found'});
+  res.json({source:q.rows[0].video_url});
 });
 
 app.post('/api/v1/playback/sessions',auth,async(req,res)=>{
@@ -218,14 +229,15 @@ app.post('/api/v1/playback/sessions',auth,async(req,res)=>{
     const initialProgress=Math.max(0,Math.floor(Number(req.body?.progressSeconds)||0));
     const session={id:crypto.randomUUID(),user_id:req.user.sub,media_id:mediaId,progress_seconds:initialProgress,status:initialProgress?'watching':'started',started_at:new Date().toISOString(),updated_at:new Date().toISOString()};
     memory.sessions.push(session);
-    return res.status(201).json({sessionId:session.id,status:session.status,progressSeconds:initialProgress});
+    return res.status(201).json({sessionId:session.id,status:session.status,progressSeconds:initialProgress,playbackSource:media.video_url});
   }
   const m=await pool.query('SELECT id FROM media WHERE id=$1',[mediaId]);
   if(!m.rowCount)return res.status(404).json({error:'Media not found'});
   const id=crypto.randomUUID();
   const initialProgress=Math.max(0,Math.floor(Number(req.body?.progressSeconds)||0));
   await pool.query('INSERT INTO playback_sessions(id,user_id,media_id,progress_seconds,status) VALUES($1,$2,$3,$4,$5)',[id,req.user.sub,mediaId,initialProgress,initialProgress?'watching':'started']);
-  res.status(201).json({sessionId:id,status:initialProgress?'watching':'started',progressSeconds:initialProgress});
+  const mediaSource=await pool.query('SELECT video_url FROM media WHERE id=$1',[mediaId]);
+  res.status(201).json({sessionId:id,status:initialProgress?'watching':'started',progressSeconds:initialProgress,playbackSource:mediaSource.rows[0].video_url});
 });
 
 app.patch('/api/v1/playback/sessions/:id',auth,async(req,res)=>{
