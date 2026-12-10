@@ -1,5 +1,28 @@
 'use client';
-import Link from 'next/link';import{useEffect,useState}from'react';
-type User={name:string;email:string;plan:string};type Watch={session_id:string;title:string;slug:string;progress_seconds:number;duration_minutes:number};
+import Link from 'next/link';
+import { useEffect,useState } from 'react';
+
+type User={name:string;email:string;plan:string};
+type Watch={session_id:string;title:string;slug:string;progress_seconds:number;duration_minutes:number};
 const plans=[['Free','₹0','Selected free catalogue and a personal list.'],['Basic','₹149','More of the catalogue and two devices.'],['Premium','₹299','The full demo catalogue and two devices.']];
-export default function AccountPage(){const[user,setUser]=useState<User|null>(null);const[items,setItems]=useState<Watch[]>([]);useEffect(()=>{const token=localStorage.getItem('ss_token');if(!token)return;fetch(process.env.NEXT_PUBLIC_API_URL+'/me',{headers:{Authorization:'Bearer '+token}}).then(r=>r.ok?r.json():null).then(setUser);fetch(process.env.NEXT_PUBLIC_API_URL+'/me/continue-watching',{headers:{Authorization:'Bearer '+token}}).then(r=>r.ok?r.json():{items:[]}).then(d=>setItems(d.items||[]));},[]);function logout(){localStorage.removeItem('ss_token');localStorage.removeItem('ss_user');location.href='/';}return <main className="min-h-screen bg-[#111216] px-6 py-12 text-white sm:px-12"><div className="mx-auto max-w-5xl"><div className="flex justify-between"><Link href="/" className="text-sm text-white/50">← Home</Link><button onClick={logout} className="text-sm text-white/60">Sign out</button></div><p className="mt-10 text-xs font-bold uppercase tracking-[.25em] text-[#ee315b]">Your account</p><h1 className="mt-2 text-4xl font-black">{user?'Welcome, '+user.name:'Your StreamSphere account'}</h1>{user?<p className="mt-2 text-sm text-white/50">{user.email} · {user.plan} plan</p>:<p className="mt-3 text-sm text-white/50">Sign in to see your account and continue watching.</p>}<section className="mt-12"><h2 className="text-2xl font-bold">Continue watching</h2>{items.length?<div className="mt-5 grid gap-4 sm:grid-cols-2">{items.map(i=><Link key={i.session_id} href={'/watch/'+i.slug} className="rounded-xl border border-white/10 bg-[#1b1d23] p-5"><p className="font-bold">{i.title}</p><p className="mt-2 text-xs text-white/50">{Math.floor(i.progress_seconds/60)} min watched of {i.duration_minutes} min</p></Link>)}</div>:<p className="mt-3 text-sm text-white/50">Your viewing history will appear here after you start a title.</p>}</section><section className="mt-14"><p className="text-xs font-bold uppercase tracking-[.25em] text-[#ee315b]">Plans</p><h2 className="mt-2 text-3xl font-black">Choose your experience.</h2><p className="mt-3 text-sm text-white/50">Assessment sandbox plans. No payment is collected.</p><div className="mt-8 grid gap-5 sm:grid-cols-3">{plans.map(([name,price,desc])=><article key={name} className="rounded-2xl border border-white/10 bg-[#1b1d23] p-6"><h3 className="text-lg font-bold">{name}</h3><p className="mt-4 text-3xl font-black">{price}</p><p className="mt-3 text-sm text-white/50">{desc}</p><p className="mt-6 text-xs font-bold text-[#ee315b]">Demo entitlement only</p></article>)}</div></section></div></main>}
+
+export default function AccountPage() {
+  const [user,setUser]=useState<User|null>(null);const [items,setItems]=useState<Watch[]>([]);
+  useEffect(()=>{
+    const token=localStorage.getItem('ss_token');if(!token)return;
+    fetch(process.env.NEXT_PUBLIC_API_URL+'/me',{headers:{Authorization:'Bearer '+token}}).then(r=>r.ok?r.json():null).then(setUser);
+    fetch(process.env.NEXT_PUBLIC_API_URL+'/me/continue-watching',{headers:{Authorization:'Bearer '+token}}).then(r=>r.ok?r.json():{items:[]}).then(d=>setItems(d.items||[]));
+  },[]);
+  function logout(){localStorage.removeItem('ss_token');localStorage.removeItem('ss_user');location.href='/';}
+  return <main className="page-shell"><div className="page-container">
+    <div className="account-top"><Link href="/" className="back-link">← Home</Link><button onClick={logout} className="text-button">Sign out</button></div>
+    <p className="page-eyebrow">Your account</p><h1 className="page-title">{user?'Welcome, '+user.name:'Your StreamSphere account'}</h1>
+    {user?<p className="muted">{user.email} · {user.plan} plan</p>:<p className="muted">Sign in to see your account and continue watching.</p>}
+    <section className="content-section"><h2 className="section-title">Continue watching</h2>
+      {items.length?<div className="media-grid">{items.map(i=><Link key={i.session_id} href={'/watch/'+i.slug} className="media-card media-body"><h3 className="media-title">{i.title}</h3><p className="muted">{Math.floor(i.progress_seconds/60)} min watched of {i.duration_minutes} min</p></Link>)}</div>:<p className="empty-state">Your viewing history will appear here after you start a title.</p>}
+    </section>
+    <section className="content-section"><p className="page-eyebrow">Plans</p><h2 className="page-title">Choose your experience.</h2><p className="muted">Assessment sandbox plans. No payment is collected.</p>
+      <div className="plan-grid">{plans.map(([name,price,desc])=><article key={name} className="plan-card"><h3>{name}</h3><p className="plan-price">{price}</p><p className="muted">{desc}</p><p className="media-meta">Demo entitlement only</p></article>)}</div>
+    </section>
+  </div></main>;
+}
