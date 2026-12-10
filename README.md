@@ -1,3 +1,5 @@
 # StreamSphere
 
-Initial repository bootstrap. The complete implementation is being added in the next commit.
+A focused OTT platform covering catalog discovery, subscriptions, playback entitlements, playlists, watch history and media operations.
+
+See the implementation and setup guide in this repository.
