@@ -50,6 +50,10 @@ export default function WatchPage() {
         body:JSON.stringify({mediaId:item.id,progressSeconds})
       });
       const d=await r.json();
+      if(r.status===401){
+        localStorage.removeItem('ss_token');localStorage.removeItem('ss_user');
+        location.href='/login?next='+encodeURIComponent('/watch/'+params.slug);return;
+      }
       if(!r.ok)throw new Error(d.error||'Could not start playback');
       if(!d.playbackSource)throw new Error('The video source is currently unavailable');
       setResumeAt(progressSeconds);setSession(d.sessionId);setPlaybackSource(d.playbackSource);lastSaved.current=progressSeconds;
