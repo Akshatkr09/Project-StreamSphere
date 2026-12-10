@@ -17,7 +17,7 @@ StreamSphere uses a small set of Blender Foundation open movies for demonstratio
 - Attribution: © 2006 Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org
 - Licence: [Creative Commons Attribution 2.5 (CC BY 2.5)](https://creativecommons.org/licenses/by/2.5/)
 - Official licence/source: https://orange.blender.org/page/2/
-- Stream used in the demo: Google-hosted public sample MP4 of the film.
+- Stream used in the demo: Archive.org-hosted MP4 copy of the film.
 - Artwork: Official Blender film thumbnail.
 
 ## Sintel (2010)
@@ -35,7 +35,7 @@ StreamSphere uses a small set of Blender Foundation open movies for demonstratio
 - Attribution: (CC) Blender Foundation / mango.blender.org
 - Licence: [Creative Commons Attribution 3.0 (CC BY 3.0)](https://creativecommons.org/licenses/by/3.0/)
 - Official licence/source: https://mango.blender.org/about/
-- Stream used in the demo: Google-hosted public sample MP4 of the film.
+- Stream used in the demo: Archive.org-hosted MP4 copy of the film.
 - Artwork: Official Blender film thumbnail.
 
 ## Attribution note
