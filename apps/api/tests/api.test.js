@@ -132,19 +132,19 @@ test('CORS allows the deployed web app and blocks unknown origins', async () => 
   assert.equal(blocked.headers.get('access-control-allow-origin'), null);
 });
 
-test('diagnose candidate official film media mirrors', async () => {
+test('diagnose candidate MP4 media sources', async () => {
   const candidates = [
     ['Big Buck Bunny', 'https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4'],
-    ['Elephants Dream', 'https://download.blender.org/ED/elephantsdream-720-h264-st-aac.mov'],
+    ['Elephants Dream', 'https://archive.org/download/ElephantsDream/ed_1024_512kb.mp4'],
     ['Sintel', 'https://peach.themazzone.com/durian/movies/sintel-1024-surround.mp4'],
-    ['Tears of Steel', 'https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov'],
+    ['Tears of Steel', 'https://archive.org/download/Tears-of-Steel/tears_of_steel_720p.mp4'],
   ];
   for (const [title, url] of candidates) {
     try {
       const response = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(15000) });
-      console.log(`Candidate source: ${title} -> HTTP ${response.status}, ${response.headers.get('content-type')}`);
+      console.log(`Candidate MP4: ${title} -> HTTP ${response.status}, ${response.headers.get('content-type')}`);
     } catch (error) {
-      console.log(`Candidate source: ${title} -> ${error instanceof Error ? error.message : 'request failed'}`);
+      console.log(`Candidate MP4: ${title} -> ${error instanceof Error ? error.message : 'request failed'}`);
     }
   }
 });
