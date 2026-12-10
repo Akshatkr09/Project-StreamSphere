@@ -205,15 +205,17 @@ app.post('/api/v1/playback/sessions',auth,async(req,res)=>{
   if(memoryMode) {
     const media=memory.media.find(m=>m.id===mediaId);
     if(!media)return res.status(404).json({error:'Media not found'});
-    const session={id:crypto.randomUUID(),user_id:req.user.sub,media_id:mediaId,progress_seconds:0,status:'started',started_at:new Date().toISOString(),updated_at:new Date().toISOString()};
+    const initialProgress=Math.max(0,Math.floor(Number(req.body?.progressSeconds)||0));
+    const session={id:crypto.randomUUID(),user_id:req.user.sub,media_id:mediaId,progress_seconds:initialProgress,status:initialProgress?'watching':'started',started_at:new Date().toISOString(),updated_at:new Date().toISOString()};
     memory.sessions.push(session);
     return res.status(201).json({sessionId:session.id,status:'started'});
   }
   const m=await pool.query('SELECT id FROM media WHERE id=$1',[mediaId]);
   if(!m.rowCount)return res.status(404).json({error:'Media not found'});
   const id=crypto.randomUUID();
-  await pool.query('INSERT INTO playback_sessions(id,user_id,media_id) VALUES($1,$2,$3)',[id,req.user.sub,mediaId]);
-  res.status(201).json({sessionId:id,status:'started'});
+  const initialProgress=Math.max(0,Math.floor(Number(req.body?.progressSeconds)||0));
+  await pool.query('INSERT INTO playback_sessions(id,user_id,media_id,progress_seconds,status) VALUES($1,$2,$3,$4,$5)',[id,req.user.sub,mediaId,initialProgress,initialProgress?'watching':'started']);
+  res.status(201).json({sessionId:id,status:initialProgress?'watching':'started',progressSeconds:initialProgress});
 });
 
 app.patch('/api/v1/playback/sessions/:id',auth,async(req,res)=>{
