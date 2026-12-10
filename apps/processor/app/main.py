@@ -18,6 +18,8 @@ def safe_filename(value):
  cleaned=re.sub(r'[^A-Za-z0-9._-]','_',Path(value).name)
  if not cleaned or cleaned in {'.','..'}: raise HTTPException(status_code=422,detail='Invalid file name')
  return cleaned[:200]
+@app.get('/')
+def root(): return {'status':'ok','service':'streamsphere-processor'}
 @app.get('/health')
 def health(): return {'status':'ok','service':'streamsphere-processor'}
 @app.post('/process/demo')
