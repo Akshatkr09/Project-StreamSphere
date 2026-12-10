@@ -1,0 +1,2 @@
+'use client';
+export default function Error({reset}:{error:Error&{digest?:string};reset:()=>void}){return <main className="grid min-h-screen place-items-center bg-[#111216] p-6 text-center text-white"><div><h1 className="text-2xl font-bold">That didn’t go as planned.</h1><p className="mt-3 text-sm text-white/50">Something went wrong while loading this page.</p><button onClick={reset} className="mt-6 rounded-full bg-[#ee315b] px-5 py-3 text-sm font-bold">Try again</button></div></main>}
