@@ -19,11 +19,11 @@ export default function LoginPage() {
   return <main className="auth-shell"><form onSubmit={submit} className="auth-card">
     <Link href="/" className="brand">stream<span>sphere</span></Link>
     <h1 className="auth-title">Welcome back.</h1><p className="muted">Sign in to continue watching your favourites.</p>
+    <div className="demo-note"><strong>Try the demo account</strong><br/>demo@streamsphere.app<br/>Password: StreamSphereDemo2026!</div>
     <label className="form-field">Email<input className="form-input" type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
     <label className="form-field">Password<input className="form-input" type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label>
     {error&&<p className="error-message">{error}</p>}
     <button disabled={busy} className="form-submit">{busy?'Signing in…':'Sign in'}</button>
     <p className="form-foot">New here? <Link href="/register">Create an account</Link></p>
-    <p className="form-foot">Demo: demo@streamsphere.app</p>
   </form></main>;
 }
