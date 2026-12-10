@@ -265,7 +265,11 @@ app.get('/api/v1/recommendations',async(_req,res)=>{
 });
 
 app.use((err,_req,res,_next)=>{console.error(err);res.status(500).json({error:'Internal server error'});});
-initDb().then(()=>app.listen(PORT,'0.0.0.0',()=>console.log('StreamSphere API listening on '+PORT))).catch(e=>{
-  console.error('Database initialization failed',e);
-  process.exit(1);
-});
+export { app, initDb };
+
+if (process.env.NODE_ENV !== 'test') {
+  initDb().then(()=>app.listen(PORT,'0.0.0.0',()=>console.log('StreamSphere API listening on '+PORT))).catch(e=>{
+    console.error('Database initialization failed',e);
+    process.exit(1);
+  });
+}
