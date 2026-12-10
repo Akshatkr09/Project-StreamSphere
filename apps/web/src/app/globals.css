@@ -108,3 +108,14 @@ button{cursor:pointer}
 .error-card{width:min(560px,100%);padding:36px;border:1px solid var(--line);border-radius:22px;background:var(--panel);box-shadow:0 24px 70px rgba(0,0,0,.3)}
 .error-card .button-primary{margin-top:22px;border:0}
 @media(max-width:560px){.error-card{padding:26px}}
+
+.credits-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:32px}
+.credits-card{padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.credits-card h2{margin:10px 0;font-size:22px;letter-spacing:-.03em}
+.credits-card p{color:var(--muted);font-size:13px;line-height:1.7}
+.credits-links{display:flex;flex-wrap:wrap;gap:16px;margin-top:18px;font-size:12px;font-weight:750}
+.credits-links a{color:#f58ba0;text-decoration:underline;text-underline-offset:3px}
+.watch-credit p{margin:8px 0 0}
+.footer-links{display:flex;gap:20px}
+.footer-links a{color:#f58ba0}
+@media(max-width:620px){.credits-grid{grid-template-columns:1fr}.footer-links{flex-wrap:wrap}}
