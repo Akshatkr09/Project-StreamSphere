@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 
 const { Pool } = pg;
 const app = express();
+app.disable('x-powered-by');
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: '1mb' }));
 
@@ -16,7 +17,7 @@ const pool = memoryMode ? null : new Pool({
   ssl: process.env.DATABASE_URL.includes('neon.tech') ? { rejectUnauthorized: false } : undefined,
   max: 5,
 });
-const JWT_SECRET = process.env.JWT_SECRET || 'streamsphere-demo-change-this-secret';
+const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
 const PORT = Number(process.env.PORT || 4000);
 
 // Blender Foundation open movies. Attribution is shown in the app and documented in CREDITS.md.
@@ -25,7 +26,7 @@ const seedTitles = [
     slug:'big-buck-bunny', title:'Big Buck Bunny',
     description:'A gentle giant rabbit enjoys a peaceful day until three mischievous rodents take things too far.',
     genre:'Animation', year:2008, duration_minutes:10,
-    poster_url:'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=900',
+    poster_url:'https://img.youtube.com/vi/YE7VzlLtp-4/hqdefault.jpg',
     video_url:'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4', featured:true,
     attribution:'© 2008 Blender Foundation / bigbuckbunny.org · Creative Commons Attribution 3.0 (CC BY 3.0)',
     license_url:'https://creativecommons.org/licenses/by/3.0/',
@@ -35,7 +36,7 @@ const seedTitles = [
     slug:'elephants-dream', title:'Elephants Dream',
     description:'Two unusual characters explore a vast, mysterious machine in the world’s first open movie.',
     genre:'Sci-Fi', year:2006, duration_minutes:11,
-    poster_url:'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=900',
+    poster_url:'https://img.youtube.com/vi/TLkA0RELQ1g/hqdefault.jpg',
     video_url:'https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', featured:true,
     attribution:'© 2006 Blender Foundation / Netherlands Media Art Institute / elephantsdream.org · Creative Commons Attribution 2.5 (CC BY 2.5)',
     license_url:'https://creativecommons.org/licenses/by/2.5/',
@@ -45,7 +46,7 @@ const seedTitles = [
     slug:'sintel', title:'Sintel',
     description:'A young woman crosses a harsh fantasy landscape in search of a dragon she once rescued.',
     genre:'Fantasy', year:2010, duration_minutes:14,
-    poster_url:'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=900',
+    poster_url:'https://img.youtube.com/vi/eRsGyueVLvQ/hqdefault.jpg',
     video_url:'https://storage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4', featured:true,
     attribution:'© Blender Foundation / durian.blender.org · Creative Commons Attribution 3.0 (CC BY 3.0)',
     license_url:'https://creativecommons.org/licenses/by/3.0/',
@@ -55,7 +56,7 @@ const seedTitles = [
     slug:'tears-of-steel', title:'Tears of Steel',
     description:'In a futuristic Amsterdam, a team attempts to save the world with a daring experiment.',
     genre:'Sci-Fi', year:2012, duration_minutes:12,
-    poster_url:'https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900',
+    poster_url:'https://img.youtube.com/vi/R6MlUcmOul8/hqdefault.jpg',
     video_url:'https://storage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4', featured:false,
     attribution:'(CC) Blender Foundation / mango.blender.org · Creative Commons Attribution 3.0 (CC BY 3.0)',
     license_url:'https://creativecommons.org/licenses/by/3.0/',
