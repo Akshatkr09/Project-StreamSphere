@@ -10,7 +10,9 @@ export default function RegisterPage() {
     try {
       const r=await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/register`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password})});
       const data=await r.json();if(!r.ok)throw new Error(data.error||'Registration failed');
-      localStorage.setItem('ss_token',data.token);localStorage.setItem('ss_user',JSON.stringify(data.user));location.href='/account';
+      localStorage.setItem('ss_token',data.token);localStorage.setItem('ss_user',JSON.stringify(data.user));
+      const next=new URLSearchParams(location.search).get('next');
+      location.href=next&&next.startsWith('/')&&!next.startsWith('//')?next:'/account';
     } catch(err) { setError(err instanceof Error?err.message:'Unable to create account'); }
     finally { setBusy(false); }
   }
