@@ -209,7 +209,7 @@ app.post('/api/v1/playback/sessions',auth,async(req,res)=>{
     const initialProgress=Math.max(0,Math.floor(Number(req.body?.progressSeconds)||0));
     const session={id:crypto.randomUUID(),user_id:req.user.sub,media_id:mediaId,progress_seconds:initialProgress,status:initialProgress?'watching':'started',started_at:new Date().toISOString(),updated_at:new Date().toISOString()};
     memory.sessions.push(session);
-    return res.status(201).json({sessionId:session.id,status:'started'});
+    return res.status(201).json({sessionId:session.id,status:session.status,progressSeconds:initialProgress});
   }
   const m=await pool.query('SELECT id FROM media WHERE id=$1',[mediaId]);
   if(!m.rowCount)return res.status(404).json({error:'Media not found'});
