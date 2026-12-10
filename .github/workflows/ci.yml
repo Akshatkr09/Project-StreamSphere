@@ -19,6 +19,8 @@ jobs:
           node-version: 22
       - name: Install workspace dependencies
         run: npm install
+      - name: Review dependency advisories
+        run: npm audit --json || true
       - name: Run API tests
         run: npm run test:api
 
