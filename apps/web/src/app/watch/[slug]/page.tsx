@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import SiteNav from '../../../components/SiteNav';
 import { useEffect,useRef,useState } from 'react';
 import { useParams } from 'next/navigation';
 
@@ -68,7 +69,7 @@ export default function WatchPage() {
   }
 
   return <main className="page-shell"><div className="page-container">
-    <Link href="/browse" className="back-link">← Back to catalogue</Link>
+    <SiteNav /><Link href="/browse" className="back-link">← Back to catalogue</Link>
     {error&&<p className="error-message" role="alert">{error}</p>}
     {item&&<>
       <p className="page-eyebrow">{item.genre} · {item.year} · {item.duration_minutes} min</p>
