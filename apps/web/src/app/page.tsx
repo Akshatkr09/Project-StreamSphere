@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import SiteNav from '../components/SiteNav';
 import { useEffect,useState } from 'react';
 
 type Film={id:string;slug:string;title:string;genre:string;year:number;poster_url:string|null;featured:boolean};
@@ -12,12 +13,7 @@ export default function HomePage() {
     return ()=>controller.abort();
   },[]);
   return <main className="home-page">
-    <header className="site-header">
-      <Link href="/" className="brand">stream<span>sphere</span></Link>
-      <nav className="main-nav" aria-label="Main navigation">
-        <Link href="/browse">Explore</Link><Link href="/account">My account</Link><Link href="/login" className="nav-cta">Sign in</Link>
-      </nav>
-    </header>
+    <SiteNav />
     <section className="home-hero">
       <p className="home-eyebrow">A world of stories · A curated open-film collection</p>
       <h1 className="home-title">Find your next <span>favourite.</span></h1>
