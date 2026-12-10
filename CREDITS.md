@@ -8,7 +8,7 @@ StreamSphere uses a small set of Blender Foundation open movies for demonstratio
 - Attribution: © 2008 Blender Foundation / www.bigbuckbunny.org
 - Licence: [Creative Commons Attribution 3.0 (CC BY 3.0)](https://creativecommons.org/licenses/by/3.0/)
 - Official licence/source: https://peach.blender.org/about/
-- Stream used in the demo: MP4 copy hosted on a public mirror of the Blender film release.
+- Stream used in the demo: Google-hosted public sample MP4 of the film.
 - Artwork: Official Blender film thumbnail.
 
 ## Elephants Dream (2006)
@@ -25,8 +25,8 @@ StreamSphere uses a small set of Blender Foundation open movies for demonstratio
 - Creator: Blender Foundation
 - Attribution: © Blender Foundation / durian.blender.org
 - Licence: [Creative Commons Attribution 3.0 (CC BY 3.0)](https://creativecommons.org/licenses/by/3.0/)
-- Official film page: https://durian.blender.org/sharing/
-- Stream used in the demo: Google-hosted public sample MP4 of the film.
+- Official licence/source: https://durian.blender.org/sharing/
+- Stream used in the demo: MP4 copy hosted on a public mirror of the Blender film release.
 - Artwork: Official Blender film thumbnail.
 
 ## Tears of Steel (2012)
