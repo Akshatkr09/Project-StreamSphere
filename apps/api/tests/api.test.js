@@ -131,3 +131,17 @@ test('CORS allows the deployed web app and blocks unknown origins', async () => 
   const blocked = await fetch(baseUrl + '/health', { headers: { origin: 'https://untrusted.example' } });
   assert.equal(blocked.headers.get('access-control-allow-origin'), null);
 });
+
+test('all open-film sample video sources are reachable MP4 files', async () => {
+  const { body } = await request('/api/v1/catalog');
+  for (const film of body.items) {
+    const details = await request(`/api/v1/catalog/${film.slug}`);
+    assert.equal(details.response.status, 200, `Missing detail page for ${film.title}`);
+    const videoResponse = await fetch(details.body.playback.source, {
+      method: 'HEAD',
+      signal: AbortSignal.timeout(15000),
+    });
+    assert.ok(videoResponse.ok, `Video source unavailable for ${film.title}: HTTP ${videoResponse.status}`);
+    assert.match(videoResponse.headers.get('content-type') || '', /video\/mp4/i, `Unexpected media type for ${film.title}`);
+  }
+});
