@@ -123,3 +123,11 @@ test('playback routes reject unauthenticated requests', async () => {
   });
   assert.equal(response.status, 401);
 });
+
+test('CORS allows the deployed web app and blocks unknown origins', async () => {
+  const allowed = await fetch(baseUrl + '/health', { headers: { origin: 'https://streamsphere-web.vercel.app' } });
+  assert.equal(allowed.headers.get('access-control-allow-origin'), 'https://streamsphere-web.vercel.app');
+
+  const blocked = await fetch(baseUrl + '/health', { headers: { origin: 'https://untrusted.example' } });
+  assert.equal(blocked.headers.get('access-control-allow-origin'), null);
+});
