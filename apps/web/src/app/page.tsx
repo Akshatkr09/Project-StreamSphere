@@ -1,2 +1,25 @@
 import Link from 'next/link';
-export default function HomePage(){return <main className="min-h-screen bg-[#111216] px-6 py-16 text-white sm:px-12"><header className="mx-auto flex max-w-6xl items-center justify-between"><Link href="/" className="text-xl font-black">stream<span className="text-[#ee315b]">sphere</span></Link><nav className="flex gap-5 text-sm text-white/70"><Link href="/browse">Explore</Link><Link href="/account">Plans</Link><Link href="/login">Sign in</Link></nav></header><section className="mx-auto flex min-h-[70vh] max-w-6xl flex-col justify-center"><p className="mb-4 text-xs font-bold uppercase tracking-[.3em] text-[#ee315b]">A world of stories</p><h1 className="max-w-3xl text-5xl font-black leading-tight sm:text-7xl">Find your next <span className="text-[#ee315b]">favourite.</span></h1><p className="mt-6 max-w-xl text-base leading-7 text-white/60">Discover films, series and documentaries for every mood. Keep your watchlist close and pick up where you left off.</p><div className="mt-8 flex gap-3"><Link className="rounded-full bg-[#ee315b] px-6 py-3 text-sm font-bold" href="/browse">Explore the catalogue</Link><Link className="rounded-full border border-white/20 px-6 py-3 text-sm font-bold" href="/register">Create account</Link></div></section></main>}
+
+export default function HomePage() {
+  return (
+    <main className="home-page">
+      <header className="site-header">
+        <Link href="/" className="brand">stream<span>sphere</span></Link>
+        <nav className="main-nav" aria-label="Main navigation">
+          <Link href="/browse">Explore</Link>
+          <Link href="/account">Plans</Link>
+          <Link href="/login" className="nav-cta">Sign in</Link>
+        </nav>
+      </header>
+      <section className="home-hero">
+        <p className="home-eyebrow">A world of stories</p>
+        <h1 className="home-title">Find your next <span>favourite.</span></h1>
+        <p className="home-copy">Discover films, series and documentaries for every mood. Find something worth watching, then pick up right where you left off.</p>
+        <div className="home-actions">
+          <Link className="button-primary" href="/browse">Explore the catalogue</Link>
+          <Link className="button-secondary" href="/register">Create account</Link>
+        </div>
+      </section>
+    </main>
+  );
+}
