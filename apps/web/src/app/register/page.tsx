@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import SiteNav from '../../components/SiteNav';
 import { useState } from 'react';
 
 export default function RegisterPage() {
@@ -16,7 +17,7 @@ export default function RegisterPage() {
     } catch(err) { setError(err instanceof Error?err.message:'Unable to create account'); }
     finally { setBusy(false); }
   }
-  return <main className="auth-shell"><form onSubmit={submit} className="auth-card">
+  return <main className="auth-shell"><SiteNav /><form onSubmit={submit} className="auth-card">
     <Link href="/" className="brand">stream<span>sphere</span></Link>
     <h1 className="auth-title">Create your account.</h1><p className="muted">A few details and you’re ready to explore.</p>
     <label className="form-field">Name<input className="form-input" autoComplete="name" required value={name} onChange={e=>setName(e.target.value)}/></label>
