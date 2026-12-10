@@ -80,3 +80,6 @@ services:
     plan: free
     region: singapore
     maxmemoryPolicy: noeviction
+    ipAllowList:
+      - source: 0.0.0.0/0
+        description: Public network ingress for hosted app connectivity
