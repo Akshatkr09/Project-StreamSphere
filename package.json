@@ -1,20 +1,14 @@
 {
   "name": "streamsphere",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "workspaces": [
-    "apps/api",
-    "apps/web"
-  ],
+  "workspaces": ["apps/api", "apps/web"],
   "scripts": {
     "dev": "npm run dev:web",
     "dev:web": "npm --workspace apps/web run dev",
     "build": "npm run build:web",
     "build:web": "npm --workspace apps/web run build",
-    "test:api": "npm --workspace apps/api test",
-    "test:processor": "cd apps/processor && pytest -q",
-    "db:generate": "npm --workspace apps/api run db:generate",
-    "db:migrate": "npm --workspace apps/api run db:migrate",
-    "db:seed": "npm --workspace apps/api run db:seed"
+    "test": "npm run test:processor",
+    "test:processor": "cd apps/processor && pytest -q"
   }
 }
