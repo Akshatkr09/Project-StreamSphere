@@ -1,6 +1,6 @@
 # StreamSphere
 
-StreamSphere is a streaming-platform demo built around a simple idea: browse a catalogue, create an account, play a title, and continue watching from where you left off.
+StreamSphere is a streaming-platform portfolio demo. Browse a curated collection of open films, create an account, play a title, and continue watching from where you left off.
 
 ## Live demo
 
@@ -10,47 +10,48 @@ StreamSphere is a streaming-platform demo built around a simple idea: browse a c
 - **Frontend/API integration check:** https://streamsphere-web.vercel.app/api/backend-check
 - **GitHub:** https://github.com/Akshatkr09/Project-StreamSphere
 
-The production website is public. Preview deployments remain protected.
-
 ## Demo account
 
-Use the following account on the sign-in page:
+- **Email:** `demo@streamsphere.app`
+- **Password:** `StreamSphereDemo2026!`
 
-- **Email:** demo@streamsphere.app
-- **Password:** StreamSphereDemo2026!
-
-You can also create a new account from the registration page.
+You can also register a separate demo account.
 
 ## What you can try
 
-- Browse a seeded catalogue of films and documentaries.
-- Search titles and filter the catalogue by genre.
-- Open a title detail page and play its sample video.
+- Browse a catalogue of four Blender Foundation open movies.
+- Search by title or description and filter by genre.
+- View creator attribution and Creative Commons licence links.
+- Play a film in the built-in HTML5 video player.
 - Register and sign in using email and password.
-- Create playback sessions and update viewing progress.
-- Open the account page to view profile details and continue-watching items.
-- View featured and recent catalogue recommendations.
+- Start a playback session, save progress, and resume a film.
+- View your account and continue-watching history.
+- Explore featured films and the demo plan cards.
 
-The catalogue uses public sample video files and illustrative poster artwork. It is a product-flow demonstration, not a commercial streaming library.
+The films are independently produced open movies, not commercial streaming titles. The app is not affiliated with or endorsed by the Blender Foundation.
+
+## Film rights and credits
+
+Film attribution and licence details are shown in the catalogue and playback pages. The complete source and licence notes are in [CREDITS.md](./CREDITS.md). All four films are released under Creative Commons Attribution licences; each has a link to its official source and licence.
 
 ## Technology
 
 | Layer | Stack |
 | --- | --- |
-| Web application | Next.js, React, TypeScript, responsive custom CSS |
+| Web application | Next.js 15, React 19, TypeScript, responsive CSS |
 | API | Node.js, Express |
-| Authentication | JSON Web Tokens, bcrypt |
-| Persistent database support | PostgreSQL / Neon |
-| Media processor service | Python, FastAPI |
+| Authentication | JWT, bcrypt |
+| Database support | PostgreSQL / Neon |
+| Media processor demo | Python, FastAPI |
 | Deployment | Vercel (web), Render (API and processor) |
 
 ## Architecture
 
-- `apps/web` contains the Next.js client application and responsive interface.
-- `apps/api` contains the Express REST API and its PostgreSQL integration.
-- `apps/processor` contains a separate FastAPI media-processing demonstration service.
+- `apps/web`: Next.js application, catalogue, account, authentication and video player.
+- `apps/api`: Express REST API, authentication, catalogue and playback sessions.
+- `apps/processor`: separate FastAPI demonstration for media metadata and recommendation workflows.
 
-The web application calls the API using `NEXT_PUBLIC_API_URL`. The API exposes catalogue, authentication, playback-session, account, and recommendation endpoints.
+The current playback flow streams the open-film sample MP4 files directly from public media URLs. The processor is not in the playback path and does not perform production transcoding.
 
 ## API endpoints
 
@@ -58,23 +59,23 @@ Base path: `/api/v1`
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| GET | `/catalog` | List and filter catalogue titles |
-| GET | `/catalog/:slug` | Get title details and playback source |
+| GET | `/catalog` | List, search and filter films |
+| GET | `/catalog/:slug` | Get film details and playback source |
 | POST | `/auth/register` | Create an account |
 | POST | `/auth/login` | Sign in |
-| POST | `/playback/sessions` | Start a playback session (authenticated) |
+| POST | `/playback/sessions` | Start or resume a playback session (authenticated) |
 | PATCH | `/playback/sessions/:id` | Update playback progress (authenticated) |
 | GET | `/me` | Get the signed-in user's profile (authenticated) |
 | GET | `/me/continue-watching` | Get recent viewing sessions (authenticated) |
 | GET | `/recommendations` | Get featured/recent recommendations |
 
-The API also exposes `/health` outside the versioned API path.
+The API also exposes `/health`.
 
 ## Run locally
 
 Requirements: Node.js 20+ and npm.
 
-1. Clone the repository and install dependencies:
+1. Clone and install:
 
    ```bash
    git clone https://github.com/Akshatkr09/Project-StreamSphere.git
@@ -82,7 +83,7 @@ Requirements: Node.js 20+ and npm.
    npm install
    ```
 
-2. Start the API:
+2. Start the API in one terminal:
 
    ```bash
    cd apps/api
@@ -91,13 +92,13 @@ Requirements: Node.js 20+ and npm.
 
    The API listens on port `4000` by default.
 
-3. In another terminal, configure the web app's `NEXT_PUBLIC_API_URL` to `http://localhost:4000/api/v1`, then start the web app from the repository root:
+3. In another terminal, set `NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1` for the web app and run from the repository root:
 
    ```bash
    npm run dev:web
    ```
 
-   Open http://localhost:3000.
+4. Open http://localhost:3000.
 
 ## Environment variables
 
@@ -106,25 +107,31 @@ Requirements: Node.js 20+ and npm.
 | Variable | Description |
 | --- | --- |
 | `PORT` | API port; defaults to `4000` |
-| `JWT_SECRET` | Secret used to sign authentication tokens |
-| `DATABASE_URL` | PostgreSQL connection string. When configured, the API uses PostgreSQL and initializes its tables. |
-| `DEMO_USER_EMAIL` | Email for the seeded demo account |
-| `DEMO_USER_PASSWORD` | Password for the seeded demo account |
+| `JWT_SECRET` | Secret used to sign authentication tokens. Set a long random value. |
+| `DATABASE_URL` | Optional PostgreSQL connection string. When configured, the API initializes and uses PostgreSQL. |
+| `DEMO_USER_EMAIL` | Optional seeded demo account email |
+| `DEMO_USER_PASSWORD` | Optional seeded demo account password |
 
 ### Web
 
 | Variable | Description |
 | --- | --- |
-| `NEXT_PUBLIC_API_URL` | Base URL of the API, including `/api/v1` |
+| `NEXT_PUBLIC_API_URL` | API base URL, including `/api/v1` |
 
-## Deployment and demo-mode note
+## Deployment mode and limitations
 
-The deployed API currently runs in **demo-memory mode** because a persistent PostgreSQL connection has not been attached to the Render service. In this mode, the API seeds six catalogue titles and a demo account at startup, and supports registration, login, playback sessions, and continue-watching flows in memory.
+The currently deployed API runs in **demo-memory mode** because a persistent PostgreSQL connection is not attached to the Render service. It seeds four open films and a demo account on startup. Registration, login, playback sessions and watch progress work, but accounts and playback history can reset whenever the service restarts or sleeps.
 
-**Important:** accounts created in demo mode and playback progress are not durable. They can reset when the API restarts or its free service sleeps/restarts. For persistent use, configure `DATABASE_URL` with a PostgreSQL connection string in the Render API service. The API will then use its PostgreSQL-backed implementation.
+The repository also contains PostgreSQL support. For durable accounts and viewing history, configure `DATABASE_URL` on the API service. The separate media processor is a demonstration service; it does not currently transcode or package videos for adaptive streaming.
 
-The media processor is deployed separately as a supporting demonstration service; the current web playback flow uses the sample video URLs returned by the API and does not depend on a transcoding pipeline.
+## Tests
 
-## Project status
+The processor test suite can be run from the repository root:
 
-This repository is a working portfolio demonstration of a streaming-platform user journey. It is not intended for production customer data or commercial video delivery. Before production use, add persistent storage, managed secrets, rate limiting, stricter CORS rules, robust media delivery/transcoding, monitoring, and automated end-to-end tests.
+```bash
+npm test
+```
+
+## Before production use
+
+This is a portfolio demonstration, not a commercial streaming service. A production release would need persistent database hosting, managed secrets, rate limiting, stricter CORS policy, robust media storage/CDN delivery, actual transcoding and adaptive bitrate streaming, monitoring, and automated end-to-end tests.
